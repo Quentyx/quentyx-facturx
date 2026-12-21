@@ -171,7 +171,11 @@ et les totaux recalculés.
 | Prix | gratuit | **15 € par mois ou 150 € par an**, factures illimitées, une entreprise |
 
 Le Pro se branche sur le Libre sans changer une ligne de votre code : sans lui, une opération Pro
-répond avec le code `PALIER_PRO`. Les achats du Pro ouvrent prochainement.
+répond avec le code `PALIER_PRO`. Les achats du Pro ouvrent prochainement ; pour le prendre dès maintenant :
+[contact@quentyx.fr](mailto:contact@quentyx.fr).
+
+**Vous préférez qu’on s’en occupe ?** [Suveros](https://suveros.com/moteurs/factur-x/), notre agence, intègre Factur-X
+dans votre logiciel ou votre site, et l’héberge si vous le souhaitez.
 
 ## Plateforme agréée (Pro)
 

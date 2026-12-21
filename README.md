@@ -172,7 +172,11 @@ totals.
 | Price | free | **€15 per month or €150 per year**, unlimited invoices, one company |
 
 Pro plugs into the free engine without changing a line of your code: without it, a Pro operation
-answers with the code `PALIER_PRO`. Pro purchases open soon.
+answers with the code `PALIER_PRO`. Pro purchases open soon; to get it now:
+[contact@quentyx.fr](mailto:contact@quentyx.fr).
+
+**Would rather have it done for you?** [Suveros](https://suveros.com/en/engines/factur-x/), our agency, integrates
+Factur-X into your software or website, and hosts it if you wish.
 
 ## Certified platform (Pro)
 
