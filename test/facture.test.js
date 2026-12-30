@@ -22,7 +22,7 @@ test('franchise en base : categorie E, taux zero, motif obligatoire (BR-E-10)', 
   f.lignes = [{ libelle: 'Abonnement', prix_unitaire_ht: 39, tva: { categorie: 'E' } }];
   f.vendeur.tva = ''; f.vendeur.id_fiscal = '123456789';
   assert.ok(regles(analyser(f)).includes('BR-E-10'));
-  f.exonerations = { E: { motif: 'TVA non applicable, art. 293 B du CGI' } };
+  f.exonerations = { E: { motif: 'TVA non applicable, art. L. 223 et s. du CIBS' } };
   const r = analyser(f);
   assert.deepStrictEqual(r.erreurs, []);
   assert.strictEqual(r.totaux.total_tva, 0n);
@@ -67,4 +67,17 @@ test('mentions francaises manquantes : avertissements, pas erreurs', () => {
   assert.ok(r.ok);
   assert.deepStrictEqual(r.avertissements.map((a) => a.regle).sort(),
     ['FR-CADRE', 'FR-ESCOMPTE', 'FR-INDEMNITE', 'FR-PENALITES', 'FR-SIREN-ACHETEUR']);
+});
+test('regles francaises de decembre 2026 : ce qu elles refusent se signale', () => {
+  const avec = (g) => { const f = base(); g(f); return analyser(f); };
+  const averti = (g) => { const r = avec(g); assert.ok(r.ok); return r.avertissements.map((a) => a.regle); };
+  assert.deepStrictEqual(avec(() => {}).avertissements, []);
+  assert.ok(regles(avec((f) => { f.acheteur.siren = '12'; })).includes('BR-FR-32'), 'SIREN faux de l acheteur');
+  assert.ok(averti((f) => { f.cadre_facturation = 'Z1'; }).includes('BR-FR-08'));
+  assert.ok(averti((f) => { f.cadre_facturation = 'S9'; }).includes('BR-FR-MV'));
+  assert.ok(averti((f) => { f.numero = 'X'.repeat(36); }).includes('BR-FR-01'));
+  assert.ok(averti((f) => { f.numero = 'F 2026 n°1'; }).includes('BR-FR-02'));
+  const avoir = (ref) => averti((f) => { f.type = 'avoir'; f.references = { facture_precedente: ref }; });
+  assert.ok(avoir({ numero: 'T-1' }).includes('BR-FR-CO-05'));
+  assert.deepStrictEqual(avoir({ numero: 'T-1', date: '2026-10-01' }), []);
 });

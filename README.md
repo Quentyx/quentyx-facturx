@@ -199,9 +199,10 @@ back with no gap.
 
 | What is proven | By |
 |---|---|
-| PDF/A-3, EN 16931 and the French BR-FR rules, on a multi-rate invoice, a VAT-exempt small business, a credit note and a custom layout | **Mustang 2.26.0 and veraPDF**, zero errors |
-| Reading: Mustang converts our invoices to UBL and assembles them into Factur-X with PDFBox; the engine reads them back identically | **Mustang 2.26.0** |
-| 55 regular tests, 63 with the official validators | `npm test`, `FACTURX_ORACLE=1 npm test` |
+| PDF/A-3 and EN 16931 with the **Factur-X 1.10** rules (in force on January 4, 2027), on a multi-rate invoice, a VAT-exempt small business, a credit note and a custom layout | **Mustang 2.27.0 and veraPDF**, zero errors |
+| The French BR-FR rules, version 1.4.04, on the same four invoices | the official Schematron, applied directly, zero refusals |
+| Reading: Mustang converts our invoices to UBL and assembles them into Factur-X with PDFBox; the engine reads them back identically | **Mustang 2.27.0** |
+| 56 regular tests, 69 with the official validators | `npm test`, `FACTURX_ORACLE=1 npm test` |
 
 ## Current limits
 

@@ -198,9 +198,10 @@ disposition chez le client, puis relue sans aucun écart.
 
 | Ce qui est prouvé | Par |
 |---|---|
-| PDF/A-3, EN 16931 et règles françaises BR-FR, sur une facture à plusieurs taux, une franchise en base, un avoir et un gabarit maison | **Mustang 2.26.0 et veraPDF**, zéro erreur |
-| La lecture : Mustang convertit nos factures en UBL et les assemble en Factur-X avec PDFBox, le moteur les relit à l’identique | **Mustang 2.26.0** |
-| 55 essais ordinaires, 63 avec les validateurs officiels | `npm test`, `FACTURX_ORACLE=1 npm test` |
+| PDF/A-3 et EN 16931 avec les règles de **Factur-X 1.10** (en vigueur le 4 janvier 2027), sur une facture à plusieurs taux, une franchise en base, un avoir et un gabarit maison | **Mustang 2.27.0 et veraPDF**, zéro erreur |
+| Les règles françaises BR-FR, version 1.4.04, sur les quatre mêmes factures | le Schematron officiel, appliqué directement, zéro refus |
+| La lecture : Mustang convertit nos factures en UBL et les assemble en Factur-X avec PDFBox, le moteur les relit à l’identique | **Mustang 2.27.0** |
+| 56 essais ordinaires, 69 avec les validateurs officiels | `npm test`, `FACTURX_ORACLE=1 npm test` |
 
 ## Limites actuelles
 

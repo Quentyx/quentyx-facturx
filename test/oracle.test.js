@@ -20,7 +20,8 @@ const fx = require('../evoyx');
 const { base, gabaritMaison } = require('./_facture');
 
 const ORACLES = process.env.FACTURX_ORACLES || path.join(__dirname, '..', '..', '_labo', 'oracles-facturx');
-const JAR = fs.existsSync(ORACLES) ? fs.readdirSync(ORACLES).find((f) => /^Mustang-CLI-.*\.jar$/.test(f)) : null;
+const JAR = fs.existsSync(ORACLES) ? fs.readdirSync(ORACLES).filter((f) => /^Mustang-CLI-.*\.jar$/.test(f))
+  .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).pop() : null;   // la version la plus recente
 const actif = process.env.FACTURX_ORACLE === '1' && JAR;
 
 function mustang(nom, pdf) {
@@ -42,7 +43,7 @@ const cas = {
   'taux normal et reduit': () => base(),
   'franchise en base, reglee par carte': () => Object.assign(base(), {
     lignes: [{ libelle: 'Abonnement', prix_unitaire_ht: 39, tva: { categorie: 'E' } }],
-    exonerations: { E: { motif: 'TVA non applicable, art. 293 B du CGI', code: 'VATEX-FR-FRANCHISE' } },
+    exonerations: { E: { motif: 'TVA non applicable, art. L. 223 et s. du CIBS', code: 'VATEX-FR-FRANCHISE' } },
     vendeur: Object.assign(base().vendeur, { tva: '', id_fiscal: '123456789' }),
     paiement: { moyen: 'carte', deja_paye: '39', reference: 'sq-1' }, date_echeance: '',
   }),
@@ -64,6 +65,42 @@ for (const [nom, fabrique] of Object.entries(cas)) {
     assert.deepStrictEqual(restants, [], 'avertissements : ' + restants.join(' '));
   });
 }
+
+/*
+ * LES REGLES FRANCAISES BR-FR (norme XP Z12-012), appliquees DIRECTEMENT. Releve le 30/12/2026 :
+ * Mustang 2.27.0 les transporte mais ne les joue pas dans « validate » (un SIREN de deux chiffres
+ * y passe). Un verdict « valid » de Mustang ne prouve donc rien sur elles.
+ */
+function reglesFrancaises(xml) {
+  const jar = path.join(ORACLES, JAR);
+  const regle = execFileSync('unzip', ['-Z1', jar, 'xslt/XP_Z12_01*'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+    .split('\n').find((n) => /BR-FR-Flux2-Schematron-CII.*\.xslt?$/.test(n));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'fx-oracle-fr-'));
+  try {
+    fs.writeFileSync(path.join(d, 'regles.xslt'), execFileSync('unzip', ['-p', jar, regle], { maxBuffer: 1 << 26 }));
+    fs.writeFileSync(path.join(d, 'facture.xml'), xml);
+    const s = execFileSync('docker', ['run', '--rm', '--network', 'none', '-v', ORACLES + ':/o:ro', '-v', d + ':/s:ro', '-w', '/tmp',
+      'eclipse-temurin:21-jre', 'java', '-cp', '/o/' + JAR, 'net.sf.saxon.Transform', '-s:/s/facture.xml', '-xsl:/s/regles.xslt'],
+    { stdio: ['ignore', 'pipe', 'ignore'], timeout: 180000, maxBuffer: 1 << 26 }).toString();
+    return {
+      jouees: (s.match(/<svrl:fired-rule/g) || []).length,
+      refus: [...s.matchAll(/<svrl:failed-assert[^>]*?\sid="([^"]+)"/g)].map((m) => m[1]),
+    };
+  } finally { fs.rmSync(d, { recursive: true, force: true }); }
+}
+
+for (const [nom, fabrique] of Object.entries(cas)) {
+  test('regles francaises BR-FR : ' + nom, { skip: actif ? false : 'FACTURX_ORACLE=1 et le validateur sont necessaires' }, () => {
+    const f = fabrique(); delete f.__gabarit;
+    const r = reglesFrancaises(fx.versXml(f));
+    assert.ok(r.jouees > 40, 'les regles ont vraiment ete jouees : ' + r.jouees);
+    assert.deepStrictEqual(r.refus, []);
+  });
+}
+test('regles francaises BR-FR : l oracle refuse bien un SIREN faux', { skip: actif ? false : 'FACTURX_ORACLE=1 et le validateur sont necessaires' }, () => {
+  const faux = fx.versXml(base()).replace(/(schemeID="0002">)\d+/, '$1' + '12');
+  assert.ok(reglesFrancaises(faux).refus.some((x) => x.startsWith('BR-FR-10')));
+});
 
 /*
  * LA LECTURE face a l oracle : Mustang convertit notre CII en UBL et assemble

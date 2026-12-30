@@ -22,7 +22,7 @@ const SONDE = `
     console.log(JSON.stringify({
       pdf: p.pdf.length > 1000, xml: p.xml.includes(fx.CATALOGUE.norme.profil), lu: fx.lire(p.pdf).ok,
       pro: fx.CATALOGUE.paliers.pro.present, disponible: fx.CATALOGUE.operations['registre.emettre'].disponible,
-      code, plateforme, journal: charges.some((f) => f.includes('quentyx-journal')),
+      code, plateforme, journal: charges.some((f) => f.includes('quentyx-scrib/journal.js')),
       dossierPro: charges.some((f) => f.includes('/pro/')),
     }));
   };
@@ -33,12 +33,12 @@ const SONDE = `
   fx.ouvrirRegistre(d).then((r) => r.fermer().then(() => { nettoyer(); pf('ouvert'); }), (e) => { nettoyer(); pf(e.code); });
 `;
 
-test('le Libre tient seul : il produit une facture sans le Pro ni quentyx-journal', () => {
+test('le Libre tient seul : il produit une facture sans le Pro ni Quentyx Scrib', () => {
   const r = enfant(SONDE, { QUENTYX_FACTURX_LIBRE: '1' });
   assert.deepStrictEqual(r, { pdf: true, xml: true, lu: true, pro: false, disponible: false, code: 'PALIER_PRO', plateforme: 'PALIER_PRO', journal: false, dossierPro: false });
 });
 
-test('le Pro se branche par la couture, sans changer le contrat', () => {
+test('le Pro se branche par la couture, sans changer le contrat', { skip: !fs.existsSync(path.join(racine, 'pro')) && 'Pro absent' }, () => {
   const r = enfant(SONDE);
   assert.deepStrictEqual(r, { pdf: true, xml: true, lu: true, pro: true, disponible: true, code: 'ouvert', plateforme: 'ouvert', journal: true, dossierPro: true });
 });

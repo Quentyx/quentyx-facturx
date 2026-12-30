@@ -11,7 +11,7 @@
  *   versXml(entree)            le XML Factur-X seul.
  *   lire(pdfOuXml)             LIRE une facture recue, Factur-X, CII ou UBL : le meme contrat,
  *                              les montants declares, les ecarts, le controle. Ne leve jamais.
- *   ouvrirRegistre(dossier)    PALIER PRO : numerotation sans trou ni doublon, sur quentyx-journal.
+ *   ouvrirRegistre(dossier)    PALIER PRO : numerotation sans trou ni doublon, sur Quentyx Scrib.
  *                              Sans le Pro, refuse avec le code PALIER_PRO (lib/paliers.js).
  *   CATALOGUE                  ce que le moteur sait faire, lisible par un agent.
  */
@@ -102,7 +102,7 @@ const CATALOGUE = {
     vendeur: '{ nom, siren, siret, tva, id_fiscal, mention_legale (EI...), courriel, adresse { ligne1, ligne2, ligne3, code_postal, ville, pays } }',
     acheteur: 'meme forme que vendeur, plus reference (BT-10)',
     lignes: '[{ libelle, description, reference, quantite, unite (UN/ECE Rec 20, C62 par defaut), prix_unitaire_ht, tva { categorie S|Z|E|AE|K|G|O, taux }, periode }]',
-    exonerations: '{ E: { motif, code } } : motif obligatoire pour E, AE, K, G, O. Franchise en base : "TVA non applicable, art. 293 B du CGI"',
+    exonerations: '{ E: { motif, code } } : motif obligatoire pour E, AE, K, G, O. Franchise en base : "TVA non applicable, art. L. 223 et s. du CIBS"',
     paiement: '{ moyen carte|virement|virement_sepa|prelevement|especes|cheque|autre, deja_paye, conditions, iban, reference }',
     notes: '[{ code PMD|PMT|AAB|..., texte }] : penalites de retard, indemnite de 40 euros, escompte',
     references: '{ commande, contrat, facture_precedente { numero, date } }',
